@@ -8,14 +8,14 @@ export default defineConfig([
     dts: { compilerOptions: { ignoreDeprecations: '6.0' } },
     clean: true,
     sourcemap: true,
-    target: 'node22',
+    target: 'node26',
     // Frameworks and x402 are optional peers — never bundled.
     external: ['next', 'express', /^@x402\//],
   },
   {
     entry: { cli: 'src/cli.ts' },
     format: ['esm'],
-    target: 'node22',
+    target: 'node26',
     sourcemap: true,
   },
 ]);
