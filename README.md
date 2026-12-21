@@ -39,6 +39,7 @@ Works with **Next.js**, **Express**, **NestJS**, and — through a generated con
 - [The crawler list](#the-crawler-list)
 - [Limits — read before you rely on it](#limits--read-before-you-rely-on-it)
 - [Feature requests](#feature-requests)
+- [Changelog](#changelog)
 - [License](#license)
 
 ## How traffic is treated
@@ -367,6 +368,12 @@ purpose is classified right.
 
 The license does not allow modified versions or forks, so please don't patch your copy —
 ask, and it lands in the package for everyone.
+
+## Changelog
+
+Every release is listed in [CHANGELOG.md](https://github.com/brooksfleet/brooksfleet-402-gateway/blob/main/CHANGELOG.md),
+which also ships in the package. The same notes are on
+[GitHub Releases](https://github.com/brooksfleet/brooksfleet-402-gateway/releases).
 
 ## License
 
