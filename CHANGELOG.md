@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Breaking: Node 26 is now the minimum (`engines` `>=26`); Node 22 and 24 are no longer tested or
+  supported. Builds target Node 26.
+- Security: dev toolchain updated to clear the vite dev-server remote code execution
+  GHSA-p4f5-76q4-ffq7 and cross-spawn command injection GHSA-ghv9-86vm-4v8m. x402 2.34 and
+  `@solana/kit` 8.7 resolve patched `viem` and `ws` (GHSA-37g9-w4hg-h9qr).
+
 ## 0.2.0
 
 - Breaking: peer dependency floors raised to `next` 16.4.1, `@x402/*` 2.30.0 and `@solana/kit`
