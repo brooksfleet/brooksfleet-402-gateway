@@ -2,18 +2,20 @@ name: Publish
 
 # Push a tag v<version> matching package.json, on a main commit, to publish to npm. Authenticates
 # through npm Trusted Publishing (GitHub OIDC): no NPM_TOKEN secret exists, and
-# npm attaches provenance automatically.
+# npm attaches provenance automatically. A second job then creates the GitHub release.
 on:
   push:
     tags: ['v*']
 
-permissions:
-  contents: write # create the GitHub release
-  id-token: write
+# Each job gets only what it needs: the job that installs dependencies cannot write to the repo.
+permissions: {}
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -31,10 +33,24 @@ jobs:
       - name: Tag matches package.json
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - run: npm publish --access public
+
+  # Installs nothing: the changelog script uses only Node built-ins.
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
       # Release notes are this version's section of CHANGELOG.md.
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/changelog-section.mjs "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
-          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag --repo "$GITHUB_REPOSITORY"
