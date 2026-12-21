@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `CHANGELOG.md` now ships in the package, and the README links to it and to GitHub Releases.
+- Each release tag creates a GitHub release whose notes are that version's section of this file.
+
 ## 0.3.0
 
 - Breaking: Node 26 is now the minimum (`engines` `>=26`); Node 22 and 24 are no longer tested or
