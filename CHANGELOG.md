@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - Breaking: Node 26 is now the minimum (`engines` `>=26`); Node 22 and 24 are no longer tested or
   supported. Builds target Node 26.
