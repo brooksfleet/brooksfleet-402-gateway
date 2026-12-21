@@ -32,6 +32,9 @@ jobs:
       - run: npm ci
       - name: Tag matches package.json
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      # Checked before publishing, so the release job cannot fail after the version is on npm.
+      - name: CHANGELOG.md has release notes for the tag
+        run: node scripts/changelog-section.mjs "$GITHUB_REF_NAME" > /dev/null
       - run: npm publish --access public
 
   # Installs nothing: the changelog script uses only Node built-ins.

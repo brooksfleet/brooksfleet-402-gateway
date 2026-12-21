@@ -19,6 +19,20 @@ jobs:
         env:
           HEAD_REF: ${{ github.head_ref }}
 
+  # Every release needs notes: the package.json version must have a CHANGELOG.md section.
+  release-notes:
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: CHANGELOG.md has a section for the package version
+        run: node scripts/changelog-section.mjs "$(node -p "require('./package.json').version")"
+
   test:
     runs-on: ubuntu-latest
     strategy:
