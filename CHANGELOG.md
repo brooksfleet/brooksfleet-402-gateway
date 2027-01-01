@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - Breaking: the `next` peer dependency floor is raised to 16.5.3, the latest stable release.
   Next.js 16.4.1–16.4.4 are affected by the moderate advisories GHSA-7qx7-33qx-rqx2,
