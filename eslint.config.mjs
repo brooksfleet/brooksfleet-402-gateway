@@ -8,7 +8,8 @@ export default tseslint.config(
   {
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ['*.mjs', 'scripts/*.mjs'] },
+        // Typed linting on TypeScript 7 (the `@typescript/native` alias).
+        projectService: { EXPERIMENTAL_backend: 'tsgo' },
         tsconfigRootDir: import.meta.dirname,
       },
     },
