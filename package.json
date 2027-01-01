@@ -1,6 +1,6 @@
 {
   "name": "brooksfleet-402-gateway",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Make AI training crawlers pay: answer them with HTTP 402 — a plain block or an x402 USDC payment — while search engines and AI search agents pass. Next.js, Express/NestJS and nginx.",
   "keywords": [
     "402",
@@ -83,7 +83,7 @@
     "build": "tsup",
     "test": "vitest run",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepublishOnly": "npm run lint && npm run typecheck && npm test && npm run build"
@@ -96,7 +96,7 @@
     "@x402/next": "^2.30.0",
     "@x402/svm": "^2.30.0",
     "express": "^4.0.0 || ^5.0.0",
-    "next": ">=16.4.1"
+    "next": ">=16.5.3"
   },
   "peerDependenciesMeta": {
     "@solana/kit": {
@@ -130,11 +130,12 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "@types/supertest": "^7.2.1",
-    "@x402/core": "~2.34.0",
-    "@x402/evm": "~2.34.0",
-    "@x402/express": "~2.34.0",
-    "@x402/next": "~2.34.0",
-    "@x402/svm": "~2.34.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
+    "@x402/core": "~2.35.0",
+    "@x402/evm": "~2.35.0",
+    "@x402/express": "~2.35.0",
+    "@x402/next": "~2.35.0",
+    "@x402/svm": "~2.35.0",
     "eslint": "^10.17.0",
     "express": "^5.3.0",
     "next": "^16.5.3",
@@ -143,8 +144,8 @@
     "react-dom": "^19.3.1",
     "supertest": "^7.3.2",
     "tsup": "^9.0.0",
-    "typescript": "~6.0",
-    "typescript-eslint": "^8.76.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2"
   }
 }
