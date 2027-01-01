@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security audit — brooksfleet-402-gateway</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f7f7f8;
+      --border: #e3e3e6;
+      --text: #1a1a1a;
+      --text-soft: #5a5a62;
+      --accent: #2563eb;
+      --crit: #b91c1c;
+      --crit-bg: #fee2e2;
+      --high: #c2410c;
+      --high-bg: #ffedd5;
+      --mod: #a16207;
+      --mod-bg: #fef3c7;
+      --low: #166534;
+      --low-bg: #dcfce7;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --pass: #166534;
+      --fail: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--bg-soft);
+      max-width: 1080px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    h1 { font-size: 28px; margin: 0 0 4px; }
+    h2 { font-size: 20px; margin: 32px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 16px; margin: 24px 0 8px; color: var(--text-soft); }
+    p { margin: 6px 0; }
+    .meta { color: var(--text-soft); font-size: 13px; margin-bottom: 16px; }
+    .meta code { background: var(--bg); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 16px 0 8px;
+    }
+    .summary-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .summary-cell .label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+    }
+    .summary-cell .count {
+      font-size: 28px;
+      font-weight: 600;
+    }
+    .summary-cell.crit  { background: var(--crit-bg); }
+    .summary-cell.high  { background: var(--high-bg); }
+    .summary-cell.mod   { background: var(--mod-bg); }
+    .summary-cell.low   { background: var(--low-bg); }
+    .summary-cell.crit  .count { color: var(--crit); }
+    .summary-cell.high  .count { color: var(--high); }
+    .summary-cell.mod   .count { color: var(--mod); }
+    .summary-cell.low   .count { color: var(--low); }
+
+    .before-after {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--text-soft);
+    }
+    .before-after strong { color: var(--text); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 8px 0 16px;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      background: var(--bg-soft);
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+    td code {
+      background: var(--bg-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .badge.crit { background: var(--crit-bg); color: var(--crit); }
+    .badge.high { background: var(--high-bg); color: var(--high); }
+    .badge.mod  { background: var(--mod-bg); color: var(--mod); }
+    .badge.low  { background: var(--low-bg); color: var(--low); }
+    .badge.pass { background: var(--low-bg); color: var(--pass); }
+    .badge.fail { background: var(--crit-bg); color: var(--fail); }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin: 8px 0 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .empty {
+      color: var(--text-soft);
+      font-style: italic;
+      padding: 8px 0;
+    }
+
+    .footer {
+      margin-top: 48px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+    .footer code { background: var(--bg); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Security audit — brooksfleet-402-gateway</h1>
+    <div class="meta">
+      <p><strong>Generated:</strong> 2027-01-01 15:51 (+07)</p>
+      <p><strong>Stack:</strong> Node.js 26 / npm 11 · TypeScript library (ESM+CJS) with Next.js 16 proxy and Express/NestJS adapters · no runtime deps, no server shipped</p>
+      <p><strong>Branch / commit:</strong> <code><code>security-audit/2027-01-01-155144</code> @ <code>6a572a6</code></code></p>
+    </div>
+  </header>
+
+  <h2>Advisory summary</h2>
+  <div class="summary-grid">
+    <div class="summary-cell crit"><div class="label">Critical</div><div class="count">0</div></div>
+    <div class="summary-cell high"><div class="label">High</div><div class="count">2</div></div>
+    <div class="summary-cell mod"><div class="label">Moderate</div><div class="count">2</div></div>
+    <div class="summary-cell low"><div class="label">Low</div><div class="count">0</div></div>
+  </div>
+  <div class="before-after">Before: <strong>0 critical / 2 high / 2 moderate / 0 low</strong> (all dev-only). After: <strong>0 / 0 / 0 / 0</strong>.</div>
+
+  <h2>Advisories</h2>
+  <table><thead><tr><th>Package</th><th>Severity</th><th>Advisory</th><th>Affected</th><th>Type</th><th>Pulled in by</th><th>Fixed at</th></tr></thead><tbody><tr><td><code>@isaacs/nonrecursive-glob-match</code></td><td><span class="badge mod">moderate</span></td><td><a href="https://github.com/advisories/GHSA-69rp-mmxg-f33g">GHSA-69rp-mmxg-f33g</a> minimatch: DFA cache eviction bypass causes excessive memory retention in minimatch with fixed patterns <br><small>CWE-770</small></td><td><code>&gt;=1.0.1 &lt;=1.1.10</code></td><td>transitive · dev</td><td>minimatch (eslint)</td><td>1.1.11+</td></tr><tr><td><code>minimatch</code></td><td><span class="badge mod">moderate</span></td><td><a href="https://github.com/advisories/GHSA-p9q2-3w37-w9wr">GHSA-p9q2-3w37-w9wr</a> minimatch: Superlinear Compile-Time CPU DoS in mergeRows via Repeated #mergeKeys Recomputation <br><small>CWE-407</small></td><td><code>&gt;=11.0.0 &lt;11.0.25</code></td><td>transitive · dev</td><td>eslint, typescript-eslint</td><td>11.0.33</td></tr><tr><td><code>minimatch</code></td><td><span class="badge mod">moderate</span></td><td><a href="https://github.com/advisories/GHSA-69rp-mmxg-f33g">GHSA-69rp-mmxg-f33g</a> minimatch: DFA cache eviction bypass causes excessive memory retention in minimatch with fixed patterns <br><small>CWE-770</small></td><td><code>&gt;=11.0.0 &lt;=11.0.22</code></td><td>transitive · dev</td><td>eslint, typescript-eslint</td><td>11.0.33</td></tr><tr><td><code>viem</code></td><td><span class="badge high">high</span></td><td>via <code>ws</code></td><td><code>&lt;=0.0.0-wagmiv2-20230628182101 || 0.2.2 - 2.58.18</code></td><td>transitive · dev</td><td>@x402/evm, @x402/extensions</td><td>viem 2.58.19</td></tr><tr><td><code>ws</code></td><td><span class="badge high">high</span></td><td><a href="https://github.com/advisories/GHSA-rx28-c24h-x234">GHSA-rx28-c24h-x234</a> ws: Memory exhaustion DoS via retained backing buffers <br><small>CWE-400, CWE-770</small></td><td><code>&gt;=8.0.0 &lt;8.23.2</code></td><td>transitive · dev</td><td>viem 2.58.14 (via @x402/evm, @x402/extensions)</td><td>8.23.4</td></tr><tr><td><code>ws</code></td><td><span class="badge high">high</span></td><td><a href="https://github.com/advisories/GHSA-w7p6-25gg-jppr">GHSA-w7p6-25gg-jppr</a> ws: DoS via uncaught TypeError when parsing WebSocket frames <br><small>CWE-476</small></td><td><code>&gt;=8.0.0 &lt;8.23.2</code></td><td>transitive · dev</td><td>viem 2.58.14 (via @x402/evm, @x402/extensions)</td><td>8.23.4</td></tr><tr><td><code>ws</code></td><td><span class="badge high">high</span></td><td><a href="https://github.com/advisories/GHSA-8862-65x6-997w">GHSA-8862-65x6-997w</a> ws: DoS via unaborted decompression after payload limit exceeded <br><small>CWE-409</small></td><td><code>&gt;=8.0.0 &lt;8.23.4</code></td><td>transitive · dev</td><td>viem 2.58.14 (via @x402/evm, @x402/extensions)</td><td>8.23.4</td></tr><tr><td><code>ws</code></td><td><span class="badge high">high</span></td><td><a href="https://github.com/advisories/GHSA-25qv-j4h4-x525">GHSA-25qv-j4h4-x525</a> ws: DoS via event loop blocking when parsing WebSocket frames <br><small>CWE-400, CWE-407</small></td><td><code>&gt;=8.0.0 &lt;8.23.4</code></td><td>transitive · dev</td><td>viem 2.58.14 (via @x402/evm, @x402/extensions)</td><td>8.23.4</td></tr></tbody></table><p>No critical advisories and no RCE-class CWEs (502/78/94/918). <code>npm audit --omit=dev</code> was already clean: the package has no runtime dependencies, so every finding sat in the dev toolchain.</p>
+
+  <h2>Stale direct dependencies</h2>
+  <table><thead><tr><th>Package</th><th>Current</th><th>Latest</th><th>Note</th></tr></thead><tbody><tr><td><code>@x402/core, evm, express, next, svm</code></td><td>2.34.0</td><td>2.35.0</td><td>pinned with <code>~</code>, so outdated by one minor</td></tr><tr><td><code>typescript-eslint</code></td><td>8.76.0</td><td>8.79.0</td><td>minor</td></tr><tr><td><code>typescript</code></td><td>6.0.3</td><td>7.1.2</td><td>major: native Go compiler, no classic JS compiler API</td></tr></tbody></table><p>No deprecated packages.</p>
+
+  <h2>Framework-specific findings</h2>
+  <p><strong>Next.js</strong>: dev <code>next</code> 16.5.3 (latest stable) has no advisories. But the peer floor <code>next &gt;=16.4.1</code> still let consumers install 16.4.1–16.4.4, which have 7 moderate advisories fixed in 16.4.5: GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2, GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vvgp-ww4w-46vf, GHSA-vc7v-qv4w-wrv8, GHSA-mfr8-8qww-v76h. At the user's request, the floor is raised to the latest stable, <code>&gt;=16.5.3</code>. The critical 16.x RCEs GHSA-2464-fhr4-w9xw and GHSA-673q-mjm6-r5xr (≤16.4.0) were already excluded by 0.2.0.</p><p><strong>React</strong>: 19.3.1 (dev only). <strong>Express</strong>: 5.3.0, no open advisories; the peer range <code>^4 || ^5</code> is unchanged. <strong>@x402/*</strong>: no GitHub advisories.</p>
+
+  <h2>Upgrades applied</h2>
+  <table><thead><tr><th>Package</th><th>From</th><th>To</th><th>Kind</th></tr></thead><tbody><tr><td><code>@x402/core, evm, express, next, svm</code></td><td>~2.34.0</td><td>~2.35.0</td><td>minor (auto)</td></tr><tr><td><code>typescript-eslint</code></td><td>^8.76.0</td><td>^8.79.0</td><td>minor (auto)</td></tr><tr><td><code>viem</code> (lockfile)</td><td>2.58.14</td><td>2.58.19</td><td>transitive refresh</td></tr><tr><td><code>ws</code> (nested under viem)</td><td>8.23.1</td><td>8.23.4</td><td>transitive refresh</td></tr><tr><td><code>minimatch</code> (lockfile)</td><td>11.0.20</td><td>11.0.33</td><td>transitive refresh</td></tr><tr><td><code>typescript</code></td><td>~6.0 (6.0.3)</td><td><code>@typescript/native</code> = <code>npm:typescript@^7.1.2</code>; <code>typescript</code> = <code>npm:@typescript/typescript6@^6.0.2</code></td><td><span class="badge pass">major — accepted</span></td></tr><tr><td><code>next</code> peer</td><td>&gt;=16.4.1</td><td>&gt;=16.5.3</td><td>peer floor (user request), breaking for consumers</td></tr></tbody></table><h3>How TypeScript 7 is wired</h3><p>TypeScript 7 ships no classic compiler API. typescript-eslint 8.79 and tsup/rollup-plugin-dts still <code>require("typescript")</code>, so this follows the side-by-side layout from the TypeScript team and typescript-eslint:</p><ul><li><code>npm run typecheck</code> runs TS 7.1.2 (<code>node_modules/@typescript/native/bin/tsc</code>). The path is explicit because the <code>tsc</code> bin link collides with the internal <code>@typescript/old</code> alias inside <code>@typescript/typescript6</code>.</li><li>ESLint typed linting uses typescript-eslint's <code>EXPERIMENTAL_backend: "tsgo"</code> (TS 7). A probe file confirmed that <code>no-floating-promises</code> fires. <code>allowDefaultProject</code> was dropped because the native backend does not support it; the <code>.mjs</code> files already use <code>disableTypeChecked</code>.</li><li>Declaration bundling (tsup dts) uses the TS 6 API through <code>typescript</code>.</li></ul><p>Also added <code>.markdownlint.jsonc</code> (MD013 at 100 columns, matching Prettier) to clear two existing CHANGELOG line-length errors. Release notes are under <code>## Unreleased</code> in <code>CHANGELOG.md</code>.</p>
+
+  <h2>Build verification</h2>
+  <pre><table><tbody>
+<tr><td>npm ci (clean)</td><td><span class="badge pass">pass</span></td></tr>
+<tr><td>typecheck (TS 7.1.2)</td><td><span class="badge pass">pass</span></td></tr>
+<tr><td>lint (eslint 10, typescript-eslint 8.79, tsgo backend)</td><td><span class="badge pass">pass</span></td></tr>
+<tr><td>test (vitest)</td><td><span class="badge pass">pass</span> 51 passed, 2 skipped (opt-in X402_LIVE network suites)</td></tr>
+<tr><td>build (tsup: ESM, CJS, .d.ts, .d.cts)</td><td><span class="badge pass">pass</span></td></tr>
+<tr><td>prettier, markdownlint</td><td><span class="badge pass">pass</span></td></tr>
+<tr><td>npm audit (all deps)</td><td><span class="badge pass">0 vulnerabilities</span></td></tr>
+</tbody></table><p>Node 26.15.1, npm 11.21.3.</p></pre>
+
+  <h2>Indicators of compromise</h2>
+  <p><strong>None.</strong> No <code>child_process</code>, <code>eval(</code>, <code>new Function(</code> or <code>vm.run*</code> in <code>src/</code> or <code>scripts/</code>. The only native binaries in <code>node_modules</code> are expected platform packages (rollup, rolldown, lightningcss, next-swc, sharp/libvips, fsevents). They are newer than the lockfile only because <code>npm ci</code> just reinstalled them from lockfile integrity hashes. No deploy environment: this is a published library.</p>
+
+  <h2>CI gate recommendation</h2>
+  <p><code>ci.yml</code> already runs <code>npm audit --audit-level=high --omit=dev</code>, which is stricter than the recommended critical-only gate. Since the package has no runtime dependencies, that gate only catches consumer-facing issues. Consider also running a non-blocking full <code>npm audit --audit-level=high</code> to surface dev-toolchain advisories like the ones found here. No systemd unit applies.</p>
+
+  <h2>Manifest diff</h2>
+  <pre>diff --git a/eslint.config.mjs b/eslint.config.mjs
+index d55ea91..65d44eb 100644
+--- a/eslint.config.mjs
++++ b/eslint.config.mjs
+@@ -8,7 +8,8 @@ export default tseslint.config(
+   {
+     languageOptions: {
+       parserOptions: {
+-        projectService: { allowDefaultProject: [&#x27;*.mjs&#x27;, &#x27;scripts/*.mjs&#x27;] },
++        // Typed linting on TypeScript 7 (the `@typescript/native` alias).
++        projectService: { EXPERIMENTAL_backend: &#x27;tsgo&#x27; },
+         tsconfigRootDir: import.meta.dirname,
+       },
+     },
+diff --git a/package.json b/package.json
+index f690c14..bcdad17 100644
+--- a/package.json
++++ b/package.json
+@@ -83,7 +83,7 @@
+     &quot;build&quot;: &quot;tsup&quot;,
+     &quot;test&quot;: &quot;vitest run&quot;,
+     &quot;lint&quot;: &quot;eslint .&quot;,
+-    &quot;typecheck&quot;: &quot;tsc --noEmit&quot;,
++    &quot;typecheck&quot;: &quot;node node_modules/@typescript/native/bin/tsc --noEmit&quot;,
+     &quot;format&quot;: &quot;prettier --write .&quot;,
+     &quot;format:check&quot;: &quot;prettier --check .&quot;,
+     &quot;prepublishOnly&quot;: &quot;npm run lint &amp;&amp; npm run typecheck &amp;&amp; npm test &amp;&amp; npm run build&quot;
+@@ -96,7 +96,7 @@
+     &quot;@x402/next&quot;: &quot;^2.30.0&quot;,
+     &quot;@x402/svm&quot;: &quot;^2.30.0&quot;,
+     &quot;express&quot;: &quot;^4.0.0 || ^5.0.0&quot;,
+-    &quot;next&quot;: &quot;&gt;=16.4.1&quot;
++    &quot;next&quot;: &quot;&gt;=16.5.3&quot;
+   },
+   &quot;peerDependenciesMeta&quot;: {
+     &quot;@solana/kit&quot;: {
+@@ -130,11 +130,12 @@
+     &quot;@types/express&quot;: &quot;^5.0.6&quot;,
+     &quot;@types/node&quot;: &quot;^26.6.12&quot;,
+     &quot;@types/supertest&quot;: &quot;^7.2.1&quot;,
+-    &quot;@x402/core&quot;: &quot;~2.34.0&quot;,
+-    &quot;@x402/evm&quot;: &quot;~2.34.0&quot;,
+-    &quot;@x402/express&quot;: &quot;~2.34.0&quot;,
+-    &quot;@x402/next&quot;: &quot;~2.34.0&quot;,
+-    &quot;@x402/svm&quot;: &quot;~2.34.0&quot;,
++    &quot;@typescript/native&quot;: &quot;npm:typescript@^7.1.2&quot;,
++    &quot;@x402/core&quot;: &quot;~2.35.0&quot;,
++    &quot;@x402/evm&quot;: &quot;~2.35.0&quot;,
++    &quot;@x402/express&quot;: &quot;~2.35.0&quot;,
++    &quot;@x402/next&quot;: &quot;~2.35.0&quot;,
++    &quot;@x402/svm&quot;: &quot;~2.35.0&quot;,
+     &quot;eslint&quot;: &quot;^10.17.0&quot;,
+     &quot;express&quot;: &quot;^5.3.0&quot;,
+     &quot;next&quot;: &quot;^16.5.3&quot;,
+@@ -143,8 +144,8 @@
+     &quot;react-dom&quot;: &quot;^19.3.1&quot;,
+     &quot;supertest&quot;: &quot;^7.3.2&quot;,
+     &quot;tsup&quot;: &quot;^9.0.0&quot;,
+-    &quot;typescript&quot;: &quot;~6.0&quot;,
+-    &quot;typescript-eslint&quot;: &quot;^8.76.0&quot;,
++    &quot;typescript&quot;: &quot;npm:@typescript/typescript6@^6.0.2&quot;,
++    &quot;typescript-eslint&quot;: &quot;^8.79.0&quot;,
+     &quot;vitest&quot;: &quot;^5.1.2&quot;
+   }
+ }
+
+ package-lock.json | 1184 ++++++++++++++++++++++++++++++++++++++++-------------
+ 1 file changed, 890 insertions(+), 294 deletions(-)
+</pre>
+
+  <footer class="footer">
+    <p>Report generated by the <code>project-security-audit</code> skill. Inputs were captured from the project working tree at the timestamp above; advisory data reflects the upstream registry / advisory feed at that moment.</p>
+    <p>This report is committed alongside the manifest and lockfile changes on the audit branch. To review what changed: <code>git diff &lt;base&gt;...HEAD</code>.</p>
+  </footer>
+
+</body>
+</html>

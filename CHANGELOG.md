@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Breaking: the `next` peer dependency floor is raised to 16.5.3, the latest stable release.
+  Next.js 16.4.1–16.4.4 are affected by the moderate advisories GHSA-7qx7-33qx-rqx2,
+  GHSA-f3mh-rxg3-f5g2, GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vvgp-ww4w-46vf,
+  GHSA-vc7v-qv4w-wrv8 and GHSA-mfr8-8qww-v76h.
+- Security: dev toolchain updated to x402 2.35, which resolves `viem` 2.58.19 and patched `ws`
+  8.23.4 (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525),
+  and `minimatch` 11.0.33 (GHSA-p9q2-3w37-w9wr, GHSA-69rp-mmxg-f33g).
+- Tooling: type checking and typed linting run on TypeScript 7.1, installed as
+  `@typescript/native`. `typescript` is `@typescript/typescript6`, which keeps the TypeScript 6
+  compiler API that typescript-eslint and the declaration build still need. ESLint uses
+  typescript-eslint's experimental `tsgo` backend.
 - `CHANGELOG.md` now ships in the package, and the README links to it and to GitHub Releases.
 - Each release tag creates a GitHub release whose notes are that version's section of this file.
 
